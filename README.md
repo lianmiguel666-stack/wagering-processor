@@ -146,3 +146,7 @@ src/
 test/
   unit/ integration/ concurrency/ sqs/ support/
 ```
+
+## Créditos
+
+Criado por **Lian Evangelista**, com a ajuda do [Claude](https://claude.com), a IA da Anthropic, na verificação de bugs e nos testes.
