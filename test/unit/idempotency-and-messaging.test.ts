@@ -124,6 +124,7 @@ describe("misc", () => {
   test("ledger cursor round-trips and rejects garbage", () => {
     expect(decodeCursor(encodeCursor("12345"))).toBe("12345");
     expect(() => decodeCursor("bm9wZQ")).toThrow(InvalidArgumentError);
+    expect(() => decodeCursor(encodeCursor("9999999999999999999"))).toThrow(InvalidArgumentError); // > bigint
   });
 
   test("UUIDv7 ids are valid and time-ordered", () => {

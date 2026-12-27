@@ -163,6 +163,15 @@ describe("idempotency", () => {
     expect(again.failureCode).toBe(FailureCode.InsufficientFunds);
   });
 
+  test("replay of a CURRENCY_MISMATCH keeps the balance in the wallet currency", async () => {
+    const wallet = await openWallet(app, "10.00");
+    const input = wager(wallet, { money: { amount: "1.00", currency: "USD" } });
+    const first = await submit(app, input);
+    expect(first.balance).toEqual(brl("10.00"));
+    expect(await submit(app, input)).toEqual({ ...first, idempotentReplay: true });
+    expect((await app.queries.getTransaction(first.transactionId)).balance).toEqual(brl("10.00"));
+  });
+
   test("same (provider, external id) under another idempotency key is a conflict", async () => {
     const wallet = await openWallet(app, "100.00");
     const input = wager(wallet);

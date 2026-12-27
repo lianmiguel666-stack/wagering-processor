@@ -67,22 +67,26 @@ const TX_COLUMNS = `id, provider_id, external_transaction_id, idempotency_key, p
   round_id, game_id, kind, amount, currency, reference_external_transaction_id, reference_transaction_id, status,
   failure_code, result_balance, reference_attempts, next_retry_at, correlation_id, created_at, processed_at, updated_at`;
 
+/** result_balance is a balance of the wallet, whose currency differs from the transaction's on CURRENCY_MISMATCH. */
+const TX_SELECT_COLUMNS = `${TX_COLUMNS},
+  (SELECT w.currency FROM wallets w WHERE w.id = wager_transactions.wallet_id) AS result_currency`;
+
 export class SqlWagerTransactionRepository implements WagerTransactionRepository {
   constructor(private readonly sql: SqlExecutor) {}
 
   async findById(id: string): Promise<WagerTransaction | null> {
-    const rows = await this.sql.query(`SELECT ${TX_COLUMNS} FROM wager_transactions WHERE id = ?`, [id]);
+    const rows = await this.sql.query(`SELECT ${TX_SELECT_COLUMNS} FROM wager_transactions WHERE id = ?`, [id]);
     return rows[0] ? transactionFromRow(rows[0]) : null;
   }
 
   async findByIdempotencyKey(key: string): Promise<WagerTransaction | null> {
-    const rows = await this.sql.query(`SELECT ${TX_COLUMNS} FROM wager_transactions WHERE idempotency_key = ?`, [key]);
+    const rows = await this.sql.query(`SELECT ${TX_SELECT_COLUMNS} FROM wager_transactions WHERE idempotency_key = ?`, [key]);
     return rows[0] ? transactionFromRow(rows[0]) : null;
   }
 
   async findByProviderAndExternalId(providerId: string, externalTransactionId: string): Promise<WagerTransaction | null> {
     const rows = await this.sql.query(
-      `SELECT ${TX_COLUMNS} FROM wager_transactions WHERE provider_id = ? AND external_transaction_id = ?`,
+      `SELECT ${TX_SELECT_COLUMNS} FROM wager_transactions WHERE provider_id = ? AND external_transaction_id = ?`,
       [providerId, externalTransactionId],
     );
     return rows[0] ? transactionFromRow(rows[0]) : null;
@@ -104,7 +108,7 @@ export class SqlWagerTransactionRepository implements WagerTransactionRepository
     walletId: string,
   ): Promise<WagerTransaction[]> {
     const rows = await this.sql.query(
-      `SELECT ${TX_COLUMNS} FROM wager_transactions
+      `SELECT ${TX_SELECT_COLUMNS} FROM wager_transactions
         WHERE provider_id = ? AND reference_external_transaction_id = ? AND wallet_id = ?
           AND status = 'PENDING_REFERENCE'
         ORDER BY created_at, id

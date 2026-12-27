@@ -54,10 +54,13 @@ export function encodeCursor(sequence: string): string {
   return Buffer.from(`v1:${sequence}`, "utf8").toString("base64url");
 }
 
+/** Upper bound of the bigint column; anything above it would fail in the database. */
+const MAX_SEQUENCE = 9223372036854775807n;
+
 export function decodeCursor(cursor: string): string {
   const decoded = Buffer.from(cursor, "base64url").toString("utf8");
   const match = /^v1:(\d{1,19})$/.exec(decoded);
-  if (!match) throw new InvalidArgumentError("invalid cursor", "cursor");
+  if (!match || BigInt(match[1] as string) > MAX_SEQUENCE) throw new InvalidArgumentError("invalid cursor", "cursor");
   return match[1] as string;
 }
 

@@ -63,7 +63,7 @@ export function transactionFromRow(row: Row): WagerTransaction {
     resultBalance:
       row.result_balance === null || row.result_balance === undefined
         ? undefined
-        : moneyFromDb(row.result_balance, row.currency),
+        : moneyFromDb(row.result_balance, row.result_currency),
     referenceAttempts: Number(row.reference_attempts),
     nextRetryAt: optionalDate(row.next_retry_at),
     updatedAt: new Date(row.updated_at as string),
